@@ -1,0 +1,38 @@
+name: CI Cache Demo
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Cache dependencies
+        id: cache-step
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: cache-f2c815c
+
+      - name: prime-cache-f2c815c
+        run: |
+          echo "Cache hit result: ${{ steps.cache-step.outputs.cache-hit }}"
+          if [ "${{ steps.cache-step.outputs.cache-hit }}" == "true" ]; then
+            echo "✅ Cache HIT — dependencies restored from cache!"
+          else
+            echo "⚠️ Cache MISS — no cache found yet, will be saved after this run."
+          fi
+
+      - name: Install dependencies (simulated)
+        run: |
+          echo "Installing dependencies..."
+          mkdir -p ~/.npm
+          echo "dummy-package" > ~/.npm/package-lock-hash.txt
+          echo "Done installing!"
+
